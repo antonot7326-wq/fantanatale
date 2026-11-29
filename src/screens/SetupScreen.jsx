@@ -202,6 +202,23 @@ function NetworkCard({ net, netStatus, setNetStatus, syncStatus }) {
     setNetStatus(null)
   }
 
+  // Link da aprire sulla smart TV: contiene già indirizzo e stanza, la TV non deve
+  // scrivere niente a mano. La TV resta in sola lettura (ruolo ospite).
+  const tvLink = () => {
+    const base = `${window.location.origin}${window.location.pathname}`
+    return `${base}?url=${encodeURIComponent(net.url.trim())}&room=${encodeURIComponent(net.room.trim())}#/tv`
+  }
+
+  const copyTvLink = async () => {
+    const link = tvLink()
+    try {
+      await navigator.clipboard.writeText(link)
+      dialog.alert('Link copiato: aprilo sul browser della televisione.', { title: 'Fatto' })
+    } catch {
+      dialog.alert('Non sono riuscito a copiare da solo. Apri la tastiera e copia questo indirizzo:\n' + link, { title: 'Copia a mano' })
+    }
+  }
+
   return (
     <Card
       title="Gioco tra i telefoni"
@@ -221,7 +238,12 @@ function NetworkCard({ net, netStatus, setNetStatus, syncStatus }) {
           {syncStatus?.error && <p className="warn">Ultimo aggiornamento non riuscito: {syncStatus.error}. Riprovo da solo tra poco.</p>}
           <div className="btn-row">
             <Button variant="danger" onClick={deactivate}>Scollega questo telefono</Button>
+            <Button onClick={copyTvLink}>Copia il link per la TV</Button>
           </div>
+          <p className="note">
+            Sullo schermo grande (smart TV) si vede solo la classifica con voti e media dei giocatori,
+            aggiornata da sola: basta aprire quel link una volta con il browser della TV.
+          </p>
         </>
       ) : (
         <>

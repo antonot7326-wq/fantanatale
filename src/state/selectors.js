@@ -40,3 +40,33 @@ export function standings(state) {
   })
   return { rows, computed }
 }
+
+// Statistiche individuali dai risultati salvati: presenze, media voto (punti base)
+// e punti totali con bonus. Usata dalla schermata TV.
+export function playerStats(state) {
+  const dates = dateRange(state.config.startDate, state.config.endDate)
+  const computed = dates.filter((d) => state.results[d])
+  const byPlayer = new Map()
+  for (const d of computed) {
+    for (const detail of Object.values(state.results[d].details ?? {})) {
+      for (const p of detail.players ?? []) {
+        const acc = byPlayer.get(p.playerId) ?? { name: p.name, played: 0, baseSum: 0, totalSum: 0, last: null }
+        acc.played += 1
+        acc.baseSum += p.base ?? 0
+        acc.totalSum += p.total ?? 0
+        acc.last = p.total ?? 0
+        byPlayer.set(p.playerId, acc)
+      }
+    }
+  }
+  return [...byPlayer.entries()]
+    .map(([id, a]) => ({
+      id,
+      name: a.name,
+      played: a.played,
+      average: a.played ? Math.round((a.baseSum / a.played) * 10) / 10 : 0,
+      points: a.totalSum,
+      last: a.last,
+    }))
+    .sort((a, b) => b.average - a.average || b.points - a.points || a.name.localeCompare(b.name, 'it'))
+}

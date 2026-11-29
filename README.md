@@ -44,6 +44,16 @@ Se un telefono si collega a una stanza che contiene già una lega, l'app chiede 
 caricare la lega esistente o non toccare niente — annullare non sovrascrive mai la stanza.
 Dalla schermata ospite si esce con «Esci dalla modalità ospite».
 
+## La classifica in televisione (smart TV)
+Per chi non deve far niente, non serve nemmeno un'app: basta il browser della TV.
+1. Collega il tuo telefono come organizzatore (vedi sopra)
+2. In Impostazioni → «Gioco tra i telefoni» tocca **«Copia il link per la TV»**
+3. Apri quel link una volta sola con il browser della smart TV
+
+Lo schermo mostra il nome della lega, la classifica a punti, **i voti e la media di ogni
+giocatore** e il risultato dell'ultima giornata, con scritte grandi e aggiornamento automatico
+ogni pochi secondi. È in sola lettura: dalla TV non si tocca niente.
+
 ### Attenzione alla «modalità test» di Firebase
 Le regole di sicurezza della modalità test (`read`/`write` = `true`) **scadono dopo 30 giorni** e
 **chiunque conosca l'URL e il nome della stanza può leggere o cancellare la lega**. Per una lega di famiglia va

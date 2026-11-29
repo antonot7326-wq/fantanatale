@@ -46,6 +46,7 @@ Ogni parte è un file piccolo e separato, così è facile capire e modificare un
 | `src/screens/DayCard.jsx` | Una giornata: accoppiamenti, punteggi, dettaglio |
 | `src/screens/StandingsScreen.jsx` | Classifica a punti totali con pari merito |
 | `src/screens/GuestScreen.jsx` | Modalità ospite: solo nome della lega e classifica aggiornata, senza modifiche |
+| `src/screens/TvScreen.jsx` | Schermata TV: classifica, voti e media dei giocatori su schermo grande, aggiornata da sola |
 | `public/sw.js` | Supporto per usare l'app senza connessione (cache v4) |
 | `public/manifest.webmanifest` | Installabile su telefono (icone normali e maskable) |
 

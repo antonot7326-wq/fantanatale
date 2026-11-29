@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { creditsLeft, playersOfTeam, isAuctionComplete, rosterSize, standings } from '../src/state/selectors'
+import { creditsLeft, playersOfTeam, isAuctionComplete, rosterSize, standings, playerStats } from '../src/state/selectors'
 
 const makeState = (over = {}) => ({
   config: { budget: 100, formationSize: 2, rosterSize: 3 },
@@ -102,5 +102,41 @@ describe('standings', () => {
     expect(rows.find((r) => r.team.name === 'Rossi').points).toBe(130)
     expect(rows.find((r) => r.team.name === 'Rossi').played).toBe(2)
     expect(rows.find((r) => r.team.name === 'Bianchi').played).toBe(1)
+  })
+})
+
+describe('playerStats', () => {
+  const mk = () => ({
+    config: { startDate: '2026-12-24', endDate: '2026-12-26' },
+    teams: [{ id: 't1', name: 'Rossi' }],
+    players: [],
+    results: {
+      '2026-12-24': { details: { t1: { players: [
+        { playerId: 'p1', name: 'Papà', base: 70, ev: [], total: 80 },
+        { playerId: 'p2', name: 'Mamma', base: 60, ev: [{ points: 5 }], total: 65 },
+      ] } } },
+      '2026-12-25': { details: { t1: { players: [
+        { playerId: 'p1', name: 'Papà', base: 74, ev: [], total: 74 },
+      ] } } },
+      // il 26 non è calcolato: non deve contare
+    },
+  })
+
+  it('calcola presenze, media voto e punti totali', () => {
+    const stats = playerStats(mk())
+    expect(stats).toHaveLength(2)
+    const papa = stats.find((s) => s.name === 'Papà')
+    expect(papa.played).toBe(2)
+    expect(papa.average).toBe(72)
+    expect(papa.points).toBe(154)
+    const mamma = stats.find((s) => s.name === 'Mamma')
+    expect(mamma.played).toBe(1)
+    expect(mamma.average).toBe(60)
+    expect(mamma.points).toBe(65)
+  })
+
+  it('ordina per media voto decrescente', () => {
+    const stats = playerStats(mk())
+    expect(stats[0].name).toBe('Papà')
   })
 })

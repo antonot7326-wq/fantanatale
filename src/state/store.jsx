@@ -222,8 +222,10 @@ export function StateProvider({ children }) {
 
   useEffect(() => {
     if (!state.net.enabled || !syncConfigured(state.net)) return
-    const interval = setInterval(async () => {
-      if (document.hidden || pushInFlight.current || applyingRemote.current) return
+    // Prima lettura immediata: chi si collega (TV o telefono nuovo) vede subito la lega.
+    let stopped = false
+    const poll = async () => {
+      if (stopped || document.hidden || pushInFlight.current || applyingRemote.current) return
       try {
         const remote = await pullState(state.net)
         if (!remote || !remote.rev || remote.rev <= stateRef.current.rev) return
@@ -235,8 +237,13 @@ export function StateProvider({ children }) {
       } catch {
         /* rete assente: si continua in locale */
       }
-    }, 5000)
-    return () => clearInterval(interval)
+    }
+    poll()
+    const interval = setInterval(poll, 5000)
+    return () => {
+      stopped = true
+      clearInterval(interval)
+    }
   }, [state.net.enabled, state.net.url, state.net.room])
 
   const value = useMemo(() => {

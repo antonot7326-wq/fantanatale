@@ -8,6 +8,7 @@ import LineupsScreen from './screens/LineupsScreen'
 import MatchdaysScreen from './screens/MatchdaysScreen'
 import StandingsScreen from './screens/StandingsScreen'
 import GuestScreen from './screens/GuestScreen'
+import TvScreen from './screens/TvScreen'
 import SetupScreen from './screens/SetupScreen'
 import RulesScreen from './screens/RulesScreen'
 import { IconHome, IconTeams, IconAuction, IconCalendar, IconTrophy, IconGear, IconSun, IconMoon } from './ui/icons'
@@ -41,6 +42,7 @@ const VIEWS = {
   setup: SetupScreen,
   rules: RulesScreen,
   lineups: LineupsScreen,
+  tv: TvScreen,
 }
 
 // Dove porta "Indietro" da ogni pagina secondaria (B12).
@@ -136,6 +138,11 @@ function Shell() {
   const secondary = view === 'setup' || view === 'rules' || view === 'lineups'
   const View = VIEWS[view] ?? HomeScreen
   const netOn = state.net.enabled
+
+  // Schermata TV: a schermo intero, nessuna barra, solo classifica e voti.
+  if (view === 'tv') {
+    return <TvScreen />
+  }
 
   // Modalità ospite: solo nome della lega e classifica, aggiornati da soli.
   if (netOn && state.net.role === 'guest') {
