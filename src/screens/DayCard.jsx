@@ -4,7 +4,7 @@ import { useDialog } from '../ui/dialog'
 import { formatDate } from '../lib/schedule'
 import AssignPanel from './AssignPanel'
 
-export default function DayCard({ dateKey, today, teams, pairs, result, onCompute, onRemove }) {
+export default function DayCard({ dateKey, dayNumber, totalDays, today, teams, pairs, result, missingNames = [], onCompute, onRemove }) {
   const [open, setOpen] = useState(false)
   const dialog = useDialog()
   const teamById = (id) => teams.find((t) => t.id === id)
@@ -15,12 +15,18 @@ export default function DayCard({ dateKey, today, teams, pairs, result, onComput
     <Card
       title={
         <>
-          Giornata del {formatDate(dateKey)}
+          Giornata {dayNumber}/{totalDays} · {formatDate(dateKey)}
           {today && <span className="today-tag">oggi</span>}
         </>
       }
       actions={result ? <Pill tone="good">calcolata</Pill> : <Pill tone="muted">da giocare</Pill>}
     >
+      {!result && missingNames.length > 0 && (
+        <p className="note">
+          Formazioni incomplete per: <strong>{missingNames.join(', ')}</strong>. Puoi calcolare lo stesso.
+        </p>
+      )}
+
       <div>
         {dayPairs.map(([homeId, awayId], i) => {
           const home = teamById(homeId)

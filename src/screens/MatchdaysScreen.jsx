@@ -3,6 +3,7 @@ import { useApp } from '../state/store'
 import { isAuctionComplete } from '../state/selectors'
 import { Button, Card, Empty, PageTitle } from '../ui/parts'
 import { useDialog } from '../ui/dialog'
+import DayStrip from '../ui/DayStrip'
 import { dateRange, formatDate, isToday, todayKey, scheduleForDate } from '../lib/schedule'
 import { lineupFor } from '../lib/data'
 import { simulateMatchday } from '../lib/sim'
@@ -37,6 +38,10 @@ export default function MatchdaysScreen({ onNavigate }) {
 
   const dayIndex = dates.indexOf(selected)
   const pairs = scheduleForDate(teams.map((t) => t.id), selected, dayIndex)
+  // V11: di' subito chi non ha la formazione completa per la giornata selezionata
+  const missingNames = teams
+    .filter((t) => lineupFor(state, selected, t.id).length < config.formationSize)
+    .map((t) => t.name)
 
   // Le verifiche e le domande stanno fuori dall'aggiornamento (A11)
   const compute = async () => {
@@ -87,21 +92,24 @@ export default function MatchdaysScreen({ onNavigate }) {
       )}
 
       <Card title="Scegli la giornata">
-        <div className="day-list">
-          {dates.map((d) => (
-            <button key={d} className={`day-nav ${isToday(d) ? 'today' : ''}`} aria-current={d === selected ? "true" : undefined} onClick={() => setSelected(d)}>
-              {formatDate(d)}
-            </button>
-          ))}
-        </div>
+        <DayStrip
+          dates={dates}
+          selected={selected}
+          onSelect={setSelected}
+          computedSet={state.results}
+          todayKey={today}
+        />
       </Card>
 
       <DayCard
         dateKey={selected}
+        dayNumber={dayIndex + 1}
+        totalDays={dates.length}
         today={isToday(selected)}
         teams={teams}
         pairs={pairs}
         result={result}
+        missingNames={missingNames}
         onCompute={compute}
         onRemove={removeResult}
       />

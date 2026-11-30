@@ -71,6 +71,8 @@ export default function SetupScreen({ onNavigate, onBack }) {
         </div>
       </Card>
 
+      <DensityCard />
+
       <Card title="Regole">
         <div className="form-grid">
           <StepperField label="Crediti per squadra">
@@ -322,5 +324,33 @@ function ImportButton() {
         }}
       />
     </>
+  )
+}
+
+// Comoda (testo grande, consigliato) o Compatta (più contenuto a schermo)
+const DENSITY_KEY = 'fantanatale-density'
+
+function DensityCard() {
+  const [current, setCurrent] = useState(() => {
+    try { return localStorage.getItem(DENSITY_KEY) === 'compact' ? 'compact' : 'comoda' } catch { return 'comoda' }
+  })
+  const set = (value) => {
+    try { localStorage.setItem(DENSITY_KEY, value) } catch { /* navigazione privata */ }
+    document.documentElement.dataset.density = value
+    setCurrent(value)
+  }
+  return (
+    <Card title="Schermo">
+      <Field label="Dimensione del testo" help="«Comoda» ha testo grande, consigliata per leggere bene. «Compatta» mostra più contenuto.">
+        <div className="color-row">
+          <Button className={current === 'comoda' ? 'btn-primary' : ''} aria-pressed={current === 'comoda'} onClick={() => set('comoda')}>
+            Comoda
+          </Button>
+          <Button className={current === 'compact' ? 'btn-primary' : ''} aria-pressed={current === 'compact'} onClick={() => set('compact')}>
+            Compatta
+          </Button>
+        </div>
+      </Field>
+    </Card>
   )
 }

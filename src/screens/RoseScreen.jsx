@@ -3,11 +3,17 @@ import { useApp, newId } from '../state/store'
 import { creditsLeft, playersOfTeam } from '../state/selectors'
 import { Button, Card, Empty, Pill, TextInput, Stepper, StepperField } from '../ui/parts'
 import { useDialog } from '../ui/dialog'
+import BottomSheet from '../ui/sheet'
+import { useToast } from '../ui/toast'
+import { Avatar } from '../ui/crest'
 
 export default function RoseScreen() {
   const { state, update } = useApp()
   const dialog = useDialog()
+  const toast = useToast()
   const { teams, players } = state
+  // Menu "⋯" di riga (V2): le azioni vivono in un pannello, non in bottoni larghi
+  const [rowMenu, setRowMenu] = useState(null)
 
   const add = async (name) => {
     const clean = name.trim()
@@ -133,9 +139,17 @@ export default function RoseScreen() {
           <div className="rows">
             {free.map((p) => (
               <div className="row" key={p.id}>
+                <Avatar name={p.name} color="#617069" size="sm" />
                 <TextInput className="grow" value={p.name} onChange={(value) => rename(p.id, value)} aria-label="Nome giocatore" />
-                <Pill tone="muted">libero</Pill>
-                <Button variant="danger" onClick={() => remove(p.id)}>Elimina</Button>
+                <button
+                  type="button"
+                  className="row-menu-btn"
+                  aria-label={`Azioni per ${p.name}`}
+                  aria-haspopup="dialog"
+                  onClick={() => setRowMenu({ playerId: p.id })}
+                >
+                  ⋯
+                </button>
               </div>
             ))}
           </div>
@@ -158,21 +172,20 @@ export default function RoseScreen() {
               <Empty>Nessun giocatore: passa dall’asta per acquistarne.</Empty>
             ) : (
               <div className="rows">
-                {roster.map((p) => (
+                {roster.map((p, i) => (
                   <div className="row" key={p.id}>
+                    <Avatar name={p.name} color={team.color1} size="sm" />
                     <TextInput className="grow" value={p.name} onChange={(value) => rename(p.id, value)} aria-label="Nome giocatore" />
                     {p.price != null && <Pill tone="good">{p.price} cr</Pill>}
-                    <StepperField label="Forza">
-                      <Stepper
-                        label={`forza di ${p.name}`}
-                        value={p.strength ?? 5}
-                        min={1}
-                        max={10}
-                        onChange={(value) => setStrength(p.id, value)}
-                      />
-                    </StepperField>
-                    <Button variant="ghost" onClick={() => release(p.id)}>Libera</Button>
-                    <Button variant="danger" onClick={() => remove(p.id)}>Elimina</Button>
+                    <button
+                      type="button"
+                      className="row-menu-btn"
+                      aria-label={`Azioni per ${p.name}`}
+                      aria-haspopup="dialog"
+                      onClick={() => setRowMenu({ playerId: p.id, teamId: team.id })}
+                    >
+                      ⋯
+                    </button>
                   </div>
                 ))}
               </div>
@@ -183,9 +196,51 @@ export default function RoseScreen() {
 
       <p className="note">
         La forza (da 1 a 10) sposta i punti base: un giocatore forte prende in media più punti,
-        e quindi all'asta vale di più. Tutti partono da forza 5.
+        e quindi all'asta vale di più. Tutti partono da forza 5. Tocca “⋯” per forza, liberare o eliminare.
       </p>
+
+      {rowMenu && (
+        <RowActionSheet
+          rowMenu={rowMenu}
+          close={() => setRowMenu(null)}
+          state={state}
+          onRelease={release}
+          onRemove={remove}
+          setStrength={setStrength}
+        />
+      )}
     </main>
+  )
+}
+
+// Azioni del menu "⋯" di una riga giocatore (V2)
+function RowActionSheet({ rowMenu, close, state, onRelease, onRemove, setStrength }) {
+  const player = state.players.find((p) => p.id === rowMenu.playerId)
+  if (!player) return null
+  return (
+    <BottomSheet title={player.name} onClose={close}>
+      {rowMenu.teamId && (
+        <div className="field">
+          <span className="field-label">Forza (da 1 a 10)</span>
+          <Stepper
+            label={`forza di ${player.name}`}
+            value={player.strength ?? 5}
+            min={1}
+            max={10}
+            onChange={(value) => setStrength(player.id, value)}
+          />
+        </div>
+      )}
+      {rowMenu.teamId && (
+        <Button variant="ghost" onClick={async () => { close(); await onRelease(player.id) }}>
+          Libera (torna all'asta)
+        </Button>
+      )}
+      <Button variant="danger" onClick={async () => { close(); await onRemove(player.id) }}>
+        Elimina del tutto
+      </Button>
+      <Button variant="ghost" onClick={close}>Chiudi</Button>
+    </BottomSheet>
   )
 }
 

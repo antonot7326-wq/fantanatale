@@ -3,6 +3,8 @@ import { useApp } from '../state/store'
 import { creditsLeft, isAuctionComplete } from '../state/selectors'
 import { Card, Pill, Button } from '../ui/parts'
 import { dateRange, formatDate, isToday, scheduleForDate } from '../lib/schedule'
+import { IconTeams, IconAuction, IconCalendar, IconTrophy } from '../ui/icons'
+import { Crest } from '../ui/crest'
 import InstallCard from './InstallCard'
 
 export default function HomeScreen({ onNavigate }) {
@@ -16,6 +18,19 @@ export default function HomeScreen({ onNavigate }) {
   const auctionReady = teams.length >= 2 && players.length > 0
   const isTodayNext = nextDate && isToday(nextDate)
 
+  // V10: una sola azione dominante, le altre come azioni rapide
+  const primary = !auctionReady
+    ? { id: 'setup', label: 'Prepara la lega', sub: 'squadre e giocatori' }
+    : !state.auctionDone
+      ? { id: 'auction', label: isAuctionComplete(state) ? 'Torna all’asta' : 'Fai l’asta', sub: 'assegna i familiari' }
+      : { id: 'lineups', label: 'Schiera le formazioni', sub: `giornata ${dayIndex + 1} di ${dates.length}` }
+  const quick = [
+    ...(state.auctionDone ? [{ id: 'auction', label: 'Asta', Icon: IconAuction }] : []),
+    { id: 'lineups', label: 'Formazioni', Icon: IconTeams },
+    { id: 'matchdays', label: 'Giornate', Icon: IconCalendar },
+    { id: 'standings', label: 'Classifica', Icon: IconTrophy },
+  ].filter((q) => q.id !== primary.id)
+
   return (
     <main>
       <div className="page-head">
@@ -26,7 +41,7 @@ export default function HomeScreen({ onNavigate }) {
         </p>
       </div>
 
-      <Card title="Prossima giornata" actions={isTodayNext ? <Pill tone="gold">oggi</Pill> : null}>
+      <Card title={`Prossima giornata${nextDate ? ` ${dayIndex + 1}/${dates.length}` : ''}`} actions={isTodayNext ? <Pill tone="gold">oggi</Pill> : null}>
         {!nextDate ? (
           <p className="note">Tutte le giornate sono state calcolate: la lega è finita.</p>
         ) : teams.length < 2 ? (
@@ -35,37 +50,35 @@ export default function HomeScreen({ onNavigate }) {
           <>
             <p className="next-date">{formatDate(nextDate)}</p>
             <div>
-              {pairs.map(([homeId, awayId], i) => (
-                <div className="match" key={i}>
-                  <span className="side">{teams.find((t) => t.id === homeId)?.name ?? '—'}</span>
-                  <span className="score vs">vs</span>
-                  <span className="side right">{awayId ? (teams.find((t) => t.id === awayId)?.name ?? '—') : 'riposo'}</span>
-                </div>
-              ))}
+              {pairs.map(([homeId, awayId], i) => {
+                const home = teams.find((t) => t.id === homeId)
+                const away = awayId ? teams.find((t) => t.id === awayId) : null
+                const hIdx = teams.findIndex((t) => t.id === homeId)
+                const aIdx = awayId ? teams.findIndex((t) => t.id === awayId) : -1
+                return (
+                  <div className="match" key={i}>
+                    <span className="side"><Crest team={home} index={hIdx} size="sm" /> {home?.name ?? '—'}</span>
+                    <span className="score vs">vs</span>
+                    <span className="side right">{away ? (<><Crest team={away} index={aIdx} size="sm" /> {away.name}</>) : 'riposo'}</span>
+                  </div>
+                )
+              })}
             </div>
           </>
         )}
       </Card>
 
-      <div className="quick-actions">
-        {auctionReady && !state.auctionDone && (
-          <Button variant="primary" size="big" onClick={() => onNavigate('auction')}>
-            {isAuctionComplete(state) ? 'Torna all’asta' : 'Fai l’asta'}
-          </Button>
-        )}
-        {state.auctionDone && (
-          <Button size="big" onClick={() => onNavigate('auction')}>
-            Riapri l’asta
-          </Button>
-        )}
-        <Button size="big" onClick={() => onNavigate('lineups')}>
-          Scegli le formazioni
-        </Button>
-        {nextDate && (
-          <Button size="big" onClick={() => onNavigate('matchdays')}>
-            Vai alle giornate
-          </Button>
-        )}
+      <Button variant="primary" size="big" className="primary-cta" onClick={() => onNavigate(primary.id)}>
+        {primary.label}
+      </Button>
+
+      <div className="quick-grid">
+        {quick.map(({ id, label, Icon }) => (
+          <button key={id} type="button" className="quick-btn" onClick={() => onNavigate(id)}>
+            <Icon />
+            <span className="q-label">{label}</span>
+          </button>
+        ))}
       </div>
 
       {computed.length > 0 && (

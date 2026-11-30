@@ -1,8 +1,9 @@
 import React from 'react'
 import { useApp } from '../state/store'
-import { standings } from '../state/selectors'
+import { standings, leaderOf } from '../state/selectors'
 import { Card, Empty, PageTitle } from '../ui/parts'
 import { formatDate } from '../lib/schedule'
+import { Crest } from '../ui/crest'
 
 export default function StandingsScreen() {
   const { state } = useApp()
@@ -27,30 +28,41 @@ export default function StandingsScreen() {
           <Empty>Nessuna giornata calcolata: vai a Giornate e premi «Calcola giornata».</Empty>
         ) : (
           <>
-            <table className="table">
-              <thead>
-                <tr>
-                  <th>Posizione</th>
-                  <th>Squadra</th>
-                  <th className="num">Giocate</th>
-                  <th className="num">Punti</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((r, i) => (
-                  <tr key={r.team.id} className={i === 0 ? 'row-first' : ''}>
-                    <td><span className={`pos-badge ${i === 0 ? 'first' : ''}`}>{r.position}</span></td>
-                    <td><strong>{r.team.name}</strong></td>
-                    <td className="num">{r.played}</td>
-                    <td className="num"><strong>{r.points}</strong></td>
+            <div className="table-scroll">
+              <table className="table">
+                <thead>
+                  <tr>
+                    <th className="sticky-col">Pos</th>
+                    <th className="col-squadra">Squadra</th>
+                    <th className="num">G</th>
+                    <th className="num">Pt</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {rows.map((r) => {
+                    const isLeader = leaderOf(rows) === r.team.id
+                    const tIndex = teams.findIndex((t) => t.id === r.team.id)
+                    return (
+                      <tr key={r.team.id} className={isLeader ? 'row-first' : ''}>
+                        <td className="sticky-col"><span className={`pos-badge ${isLeader ? 'first' : ''}`}>{r.position}</span></td>
+                        <td className="col-squadra">
+                          <span className="cell-squadra">
+                            <Crest team={r.team} index={tIndex} size="sm" />
+                            <span className="team-name" title={r.team.name}>{r.team.name}</span>
+                          </span>
+                        </td>
+                        <td className="num">{r.played}</td>
+                        <td className="num"><strong>{r.points}</strong></td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
             <p className="note">
               Regolamento: vince chi totalizza più punti nell'intero periodo. Le sfide del giorno mostrano
               chi supera chi, ma la classifica conta solo i punti. Chi riposa schiera comunque la formazione
-              e prende i suoi punti.
+              e prende i suoi punti. A pari merito la posizione è la stessa.
             </p>
           </>
         )}

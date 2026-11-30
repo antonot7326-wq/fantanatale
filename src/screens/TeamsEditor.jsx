@@ -1,6 +1,9 @@
+import { useState } from 'react'
 import { useApp, newId } from '../state/store'
 import { Button, Card, TextInput, Empty } from '../ui/parts'
 import { useDialog } from '../ui/dialog'
+import BottomSheet from '../ui/sheet'
+import { Crest, TEAM_COLORS } from '../ui/crest'
 
 // Nome predefinito libero: "Squadra 1", "Squadra 2"… senza duplicati (B7)
 export function freeTeamName(teams) {
@@ -15,7 +18,14 @@ export function freeTeamName(teams) {
 export default function TeamsEditor() {
   const { state, update } = useApp()
   const dialog = useDialog()
+  const [sheet, setSheet] = useState(null)
   const hasResults = Object.keys(state.results).length > 0
+
+  // Salva i colori della divisa della squadra
+  const setColor = (id, colors) => update((s) => ({
+    ...s,
+    teams: s.teams.map((t) => (t.id === id ? { ...t, color1: colors.c1, color2: colors.c2, pattern: colors.pattern } : t)),
+  }))
 
   const addTeam = async () => {
     if (hasResults) {
@@ -62,13 +72,61 @@ export default function TeamsEditor() {
     <Card title={`Squadre (${state.teams.length})`} actions={<Button onClick={addTeam}>Aggiungi squadra</Button>}>
       {state.teams.length === 0 && <Empty>Aggiungi almeno due squadre: i nomi li scegli tu.</Empty>}
       <div className="rows">
-        {state.teams.map((t) => (
+        {state.teams.map((t, i) => (
           <div className="row" key={t.id}>
+            <Crest team={t} index={i} size="md" />
             <TextInput className="grow" value={t.name} onChange={(value) => rename(t.id, value)} aria-label={`Nome squadra`} />
-            <Button variant="danger" onClick={() => remove(t.id)}>Rimuovi</Button>
+            <button
+              type="button"
+              className="row-menu-btn"
+              aria-label={`Azioni per la squadra ${t.name}`}
+              aria-haspopup="dialog"
+              onClick={() => setSheet({ teamId: t.id })}
+            >
+              ⋯
+            </button>
           </div>
         ))}
       </div>
+      {sheet && (
+        <TeamSheet
+          team={state.teams.find((t) => t.id === sheet.teamId)}
+          close={() => setSheet(null)}
+          onRemove={remove}
+          onColor={setColor}
+        />
+      )}
     </Card>
+  )
+}
+
+// Menu "⋯" di una squadra: colori della divisa e rimozione (V2/V10)
+function TeamSheet({ team, close, onRemove, onColor }) {
+  return (
+    <BottomSheet title={`Divisa di ${team.name}`} onClose={close}>
+      <div className="field">
+        <span className="field-label">Scegli i colori</span>
+        <div className="color-row">
+          {TEAM_COLORS.map((c) => {
+            const active = (team.color1 || '') === c.c1 && (team.color2 || '') === c.c2
+            return (
+              <button
+                key={`${c.c1}-${c.c2}-${c.pattern}`}
+                type="button"
+                className="color-swatch"
+                style={{ background: `linear-gradient(135deg, ${c.c1} 55%, ${c.c2} 55%)` }}
+                aria-pressed={active}
+                aria-label={`Divisa ${c.c1} con ${c.c2}`}
+                onClick={() => onColor(team.id, c)}
+              />
+            )
+          })}
+        </div>
+      </div>
+      <Button variant="danger" onClick={async () => { close(); await onRemove(team.id) }}>
+        Rimuovi squadra
+      </Button>
+      <Button variant="ghost" onClick={close}>Chiudi</Button>
+    </BottomSheet>
   )
 }

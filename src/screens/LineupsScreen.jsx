@@ -4,7 +4,8 @@ import { playersOfTeam } from '../state/selectors'
 import { lineupFor } from '../lib/data'
 import { Button, Card, Empty, Pill, PageTitle } from '../ui/parts'
 import { useDialog } from '../ui/dialog'
-import { dateRange, formatDate, isToday, todayKey } from '../lib/schedule'
+import DayStrip from '../ui/DayStrip'
+import { dateRange, isToday, todayKey } from '../lib/schedule'
 
 export default function LineupsScreen({ onNavigate, onBack }) {
   const { state, update } = useApp()
@@ -66,14 +67,16 @@ export default function LineupsScreen({ onNavigate, onBack }) {
       <PageTitle title="Formazioni" subtitle="Scegli i giocatori schierati, giornata per giornata" onBack={onBack} />
 
       <Card title="Scegli la giornata">
-        {locked ? <Pill tone="muted">giornata già calcolata: solo lettura</Pill> : <Pill tone="good">puoi modificare</Pill>}
-        <div className="day-list">
-          {dates.map((d) => (
-            <button key={d} className={`day-nav ${isToday(d) ? 'today' : ''}`} aria-current={d === selected ? "true" : undefined} onClick={() => setSelected(d)}>
-              {formatDate(d)}
-            </button>
-          ))}
-        </div>
+        <DayStrip
+          dates={dates}
+          selected={selected}
+          onSelect={setSelected}
+          computedSet={state.results}
+          todayKey={todayKey()}
+        />
+        <p className="note" style={{ marginTop: '0.5rem' }}>
+          {locked ? 'Giornata già calcolata: solo lettura.' : 'Puoi modificare le formazioni.'}
+        </p>
       </Card>
 
       {teams.map((team) => (

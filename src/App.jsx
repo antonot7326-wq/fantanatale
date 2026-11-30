@@ -12,6 +12,8 @@ import TvScreen from './screens/TvScreen'
 import SetupScreen from './screens/SetupScreen'
 import RulesScreen from './screens/RulesScreen'
 import { IconHome, IconTeams, IconAuction, IconCalendar, IconTrophy, IconGear, IconSun, IconMoon } from './ui/icons'
+import BottomSheet from './ui/sheet'
+import { ToastProvider } from './ui/toast'
 
 const THEME_KEY = 'fantanatale-theme'
 
@@ -92,6 +94,7 @@ function Shell() {
   const { state, update } = useApp()
   const [view, setView] = useState(viewFromHash)
   const [theme, setTheme] = useState(preferredTheme)
+  const [menuOpen, setMenuOpen] = useState(false)
   const hasController = useRef(Boolean(navigator.serviceWorker?.controller))
 
   useEffect(() => {
@@ -153,6 +156,29 @@ function Shell() {
     )
   }
 
+  // V7: un solo menu in alto a destra; tema e impostazioni vivono qui dentro.
+  const menu = menuOpen && (
+    <BottomSheet title="Menu della lega" onClose={() => setMenuOpen(false)}>
+      <button
+        type="button"
+        className="btn"
+        onClick={() => { setMenuOpen(false); toggleTheme() }}
+      >
+        {theme === 'dark' ? 'Passa al tema chiaro' : 'Passa al tema scuro'}
+      </button>
+      <button
+        type="button"
+        className={`btn ${view === 'setup' ? 'btn-primary' : ''}`}
+        onClick={() => { setMenuOpen(false); navigate('setup') }}
+      >
+        Impostazioni
+      </button>
+      <button type="button" className="btn btn-ghost" onClick={() => setMenuOpen(false)}>
+        Chiudi
+      </button>
+    </BottomSheet>
+  )
+
   return (
     <div className="app">
       <header className="topbar">
@@ -166,22 +192,16 @@ function Shell() {
         </div>
         <button
           type="button"
-          className="icon-btn"
-          onClick={toggleTheme}
-          aria-label={theme === 'dark' ? 'Passa al tema chiaro' : 'Passa al tema scuro'}
-          title="Tema chiaro / scuro"
-        >
-          {theme === 'dark' ? <IconSun /> : <IconMoon />}
-        </button>
-        <button
-          type="button"
-          className={`icon-btn ${view === 'setup' ? 'active' : ''}`}
-          onClick={() => navigate('setup')}
-          aria-label="Impostazioni"
+          className={`icon-btn ${menuOpen ? 'active' : ''}`}
+          onClick={() => setMenuOpen(true)}
+          aria-label="Menu della lega: tema e impostazioni"
+          aria-haspopup="dialog"
+          title="Menu della lega"
         >
           <IconGear />
         </button>
       </header>
+      {menu}
 
       <div className="content">
         <View onNavigate={navigate} onBack={() => navigate(BACK[view] ?? 'home')} />
@@ -216,7 +236,9 @@ export default function App() {
     <ErrorBoundary>
       <StateProvider>
         <DialogProvider>
-          <Shell />
+          <ToastProvider>
+            <Shell />
+          </ToastProvider>
         </DialogProvider>
       </StateProvider>
     </ErrorBoundary>
