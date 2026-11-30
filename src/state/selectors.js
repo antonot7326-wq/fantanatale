@@ -41,6 +41,16 @@ export function standings(state) {
   return { rows, computed }
 }
 
+// V9: la prima posizione si evidenzia solo se è davvero staccata e sopra zero.
+// Restituisce l'id della squadra capolista "meritata", o null.
+export function leaderOf(rows) {
+  if (!rows.length) return null
+  const first = rows[0]
+  if (first.points <= 0) return null
+  if (rows.length > 1 && rows[1].points === first.points) return null
+  return first.team.id
+}
+
 // Statistiche individuali dai risultati salvati: presenze, media voto (punti base)
 // e punti totali con bonus. Usata dalla schermata TV.
 export function playerStats(state) {
