@@ -10,6 +10,8 @@ export function newId() {
 }
 
 const clampInt = (v, min, max) => Math.min(max, Math.max(min, Math.round(Number(v) || min)))
+// Colore hex valido per le divise delle squadre (#rgb o #rrggbb)
+const isValidHex = (v) => typeof v === 'string' && /^#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?$/.test(v)
 
 export function nextChristmasRange() {
   const now = new Date()
@@ -88,7 +90,17 @@ export function normalizeState(raw) {
 
   const teams = (Array.isArray(raw.teams) ? raw.teams : [])
     .filter((t) => t && typeof t === 'object' && typeof t.id === 'string' && typeof t.name === 'string' && t.name.trim())
-    .map((t) => ({ id: t.id, name: t.name, spent: Math.max(0, Number(t.spent) || 0) }))
+    .map((t, i) => ({
+      id: t.id,
+      name: t.name,
+      spent: Math.max(0, Number(t.spent) || 0),
+      // colori della divisa (restyling): validati, con default per i dati vecchi
+      color1: isValidHex(t.color1) ? t.color1 : undefined,
+      color2: isValidHex(t.color2) ? t.color2 : undefined,
+      pattern: ['solid', 'stripes', 'band', 'hoops'].includes(t.pattern) ? t.pattern : undefined,
+      _idx: i,
+    }))
+    .map(({ _idx, ...t }) => t)
     .filter((t) => (idSeen.has(t.id) ? false : (idSeen.add(t.id), true)))
   const validTeamIds = new Set(teams.map((t) => t.id))
 

@@ -24,6 +24,8 @@
           t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
         }
         document.documentElement.dataset.theme = t
+        var d = localStorage.getItem('fantanatale-density')
+        document.documentElement.dataset.density = d === 'compact' ? 'compact' : 'comoda'
       } catch (e) {}
     </script>
   </head>
