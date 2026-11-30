@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { creditsLeft, playersOfTeam, isAuctionComplete, rosterSize, standings, playerStats } from '../src/state/selectors'
+import { creditsLeft, playersOfTeam, isAuctionComplete, rosterSize, standings, playerStats, leaderOf } from '../src/state/selectors'
 
 const makeState = (over = {}) => ({
   config: { budget: 100, formationSize: 2, rosterSize: 3 },
@@ -138,5 +138,22 @@ describe('playerStats', () => {
   it('ordina per media voto decrescente', () => {
     const stats = playerStats(mk())
     expect(stats[0].name).toBe('Papà')
+  })
+})
+
+describe('leaderOf (V9)', () => {
+  const mkRows = (pairs) => pairs.map(([id, name, points]) => ({ team: { id, name }, points }))
+
+  it('null con tutti a 0 punti', () => {
+    expect(leaderOf(mkRows([['a', 'Uno', 0], ['b', 'Due', 0]]))).toBeNull()
+  })
+  it('null in caso di parità in testa', () => {
+    expect(leaderOf(mkRows([['a', 'Uno', 50], ['b', 'Due', 50], ['c', 'Tre', 10]]))).toBeNull()
+  })
+  it("restituisce il capolista quando è davvero staccato", () => {
+    expect(leaderOf(mkRows([['a', 'Uno', 50], ['b', 'Due', 30]]))).toBe('a')
+  })
+  it('null con lista vuota', () => {
+    expect(leaderOf([])).toBeNull()
   })
 })

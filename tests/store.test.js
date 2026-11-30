@@ -95,3 +95,25 @@ describe('normalizeState: ruolo del telefono', () => {
     expect(normalizeState({}).net.role).toBe('admin')
   })
 })
+
+describe('normalizeState: colori della divisa (restyling)', () => {
+  it('accetta hex validi e scarta quelli strani', () => {
+    const state = normalizeState({
+      teams: [
+        { id: 't1', name: 'Uno', color1: '#c02c2c', color2: '#fff', pattern: 'stripes' },
+        { id: 't2', name: 'Due', color1: 'rosso', pattern: 'fantasma' },
+      ],
+    })
+    expect(state.teams[0].color1).toBe('#c02c2c')
+    expect(state.teams[0].color2).toBe('#fff')
+    expect(state.teams[0].pattern).toBe('stripes')
+    expect(state.teams[1].color1).toBeUndefined()
+    expect(state.teams[1].pattern).toBeUndefined()
+  })
+  it('i dati vecchi senza colori restano validi', () => {
+    const state = normalizeState({ teams: [{ id: 't1', name: 'Vecchia', spent: 5 }] })
+    expect(state.teams[0].name).toBe('Vecchia')
+    expect(state.teams[0].spent).toBe(5)
+    expect(state.teams[0].color1).toBeUndefined()
+  })
+})
