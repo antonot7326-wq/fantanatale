@@ -29,6 +29,17 @@ I punti base sono casuali; bonus e malus li assegna l'host. Nessun LLM; nessun d
 
 Le date di default sono il prossimo Natale calcolato dinamicamente (24 dicembre → 6 gennaio), mai nel passato.
 
+## Il nuovo aspetto (restyling)
+- **Barra superiore scura** con il nome della lega e un solo menu a destra (ingranaggio): dentro ci sono il tema chiaro/scuro e le Impostazioni.
+- **Tab bar compatta** con voce attiva evidenziata da una pillola verde.
+- **Stemmi e colori squadra**: ogni squadra ha una divisa (2 colori + motivo) scelta nelle Impostazioni; lo stemma compare in Home, nella rosa e in classifica.
+- **Giornate a striscia scorrevole**: numero «1/14», data e puntino di stato (verde = calcolata, oro = oggi). Niente più 14 bottoni che riempiono lo schermo.
+- **Classifica che entra nella card**: colonne compatte con stemma e troncamento del nome lungo.
+- **Menu «⋯» nelle righe**: forza, libera, elimina e rimuovi stanno in un pannello che sale da sotto, niente più pulsanti tagliati.
+- **Testo Comoda o Compatta** nelle Impostazioni (predefinito Comoda, testo grande per leggere bene).
+- **Font Inter incorporato** (anche offline): la resa è identica su tutti i telefoni.
+- Screenshot prima/dopo in `docs/screenshots/before/` e `docs/screenshots/after/`.
+
 ## Giocare da più telefoni (senza file)
 L'app può sincronizzarsi da sola con Firebase Realtime Database (piano gratuito):
 1. Crea un progetto su console.firebase.google.com
